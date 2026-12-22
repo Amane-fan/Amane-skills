@@ -1,0 +1,6 @@
+interface:
+  display_name: "Amane init"
+  short_description: "为当前 Git 仓库和所有工作树关联外部个人项目上下文"
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Amane review"
+  short_description: "根据仓库工程规范与需求规格分别审查变更，报告可复现的问题"

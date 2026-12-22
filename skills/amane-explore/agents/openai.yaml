@@ -1,0 +1,3 @@
+interface:
+  display_name: "Amane explore"
+  short_description: "只读追踪代码调用路径和数据流，解释当前实现与行为边界"

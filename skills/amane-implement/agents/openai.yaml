@@ -1,0 +1,3 @@
+interface:
+  display_name: "Amane implement"
+  short_description: "根据已有方案逐步实现功能，运行相关测试并自动审查本次变更"
