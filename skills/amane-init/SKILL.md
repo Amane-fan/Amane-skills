@@ -7,5 +7,6 @@ Run only when explicitly asked. From inside the target worktree, run `node "<ski
 
 - The script reuses the local binding or defaults to the checkout root's basename. For a first run in a linked worktree, prefer the main repository name. Confirm ambiguous targets.
 - On a name collision, offer a distinct name or explicit sharing. Only after the user confirms the exact shared project, run with `--share <name>`. Never replace an existing binding.
-- Report the resulting path in Chinese. If writing outside the workspace is blocked, describe the required access. Do not redirect files into the checkout.
-- Do not scan the project, create knowledge or tasks, install hooks, or edit global instructions. Existing personal instructions must survive repeat runs.
+- The script binds local `ai.context` to `~/.ai-context/<name>/`. It creates `tasks/` for active work, `archive/` for completed work and, only if missing, a personal `AGENTS.md` from the [project template](assets/project-instructions.md).
+- On success, use the returned path for this repository for the rest of the session, even after an earlier missing lookup. Read its instructions and report the path in Chinese. If blocked, explain the required access. Never redirect files into the checkout.
+- Do not scan the project, populate knowledge or tasks, install hooks, or edit global or existing personal instructions.

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, lstatSync, writeFileSync } from 'node:fs'
+import { constants, copyFileSync, mkdirSync, lstatSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, basename } from 'node:path'
 
@@ -49,12 +49,8 @@ function init() {
   if (!exists) mkdirSync(dir)
   for (const folder of folders) mkdirSync(folder, { recursive: true })
   if (!hasInstructions) {
-    writeFileSync(instructions, [
-      '# Project Instructions', '',
-      '遵循当前仓库的团队规范。默认使用中文交流和编写文档，章节关键字及字段名使用英文。',
-      '个人工作流文档保存在本目录，按需读取 CONTEXT.md 和 tasks/ 中的相关任务。',
-      '未经明确要求，不提交 Git 变更。', ''
-    ].join('\n'), { flag: 'wx' })
+    const template = new URL('../assets/project-instructions.md', import.meta.url)
+    copyFileSync(template, instructions, constants.COPYFILE_EXCL)
   }
   if (current === null) git(['config', '--local', key, name])
   console.log(dir)

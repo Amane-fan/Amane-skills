@@ -1,14 +1,20 @@
 ---
 name: amane-implement
-description: "Implement an agreed plan, issue, spec or sufficiently clear coding request and verify the result. Use when the user wants code changes."
+description: "Implement a clear coding request or continue a planned task across sessions or worktrees. Verify and review the changes."
 ---
 
-Reuse the session's Amane context for this repository. If unknown, in a Git worktree check `git config --local --get ai.context` once. Only accept a single plain project name (letters, numbers, underscore, internal dots or hyphens), never a path. Under `~/.ai-context/<name>/`, read personal `AGENTS.md` if present and consult relevant `CONTEXT.md` entries on demand. Respect team rules first. Keep personal artifacts outside the checkout. Default to Chinese prose with English document keys and section headings.
+Reuse this repository's context. If unknown, check `git config --local --get-all ai.context` once in Git. For a single safe directory name, use `~/.ai-context/<name>/` and read its `AGENTS.md` if present. Team rules take priority.
 
-Read the named task's PLAN.md and any SPEC.md or relevant design. Resolve ambiguous references before edits. A clear request can stand alone without creating documents. Record the initial diff, staged changes and relevant untracked contents so review can isolate your edits. Preserve other work.
+## Pick up the work
 
-- For an existing plan set `status: in-progress`. Deliver one behavior at a time. Use Matt's tdd skill where available at agreed test boundaries. Otherwise use a failing behavior test first where practical. Run focused tests and type checks regularly.
-- Tick completed steps after verification. Update minor implementation details in place. Pause on changes to scope, contracts or major design. Keep unresolved work visible.
+- A clear standalone request needs no initialization or task files. To continue a task, prefer the given reference. Otherwise match external `tasks/<slug>/` by slug and plan title. If unclear, ask before editing. Never guess from recency.
+- Read the selected `PLAN.md` for steps and progress, `SPEC.md` for acceptance criteria if present, and relevant linked material. If the task cannot be found, ask for its location or the missing requirements.
+- Check the current worktree's code, diff, index and relevant untracked files against completed steps. If prior work is missing here, report the discrepancy and confirm where to continue before changing code or shared progress. Preserve unrelated edits and capture the baseline for review.
+
+## Implement and verify
+
+- When starting a planned task set `status: in-progress` in its external PLAN.md. Deliver one behavior at a time. Use Matt's tdd skill where available at agreed test boundaries. Otherwise use a failing behavior test first where practical. Run focused tests and type checks regularly.
+- Tick verified steps and record results in PLAN.md. Recheck the file before writes to preserve concurrent edits. Default to Chinese prose and English section names and keys. If blocked, report progress in chat, never in a replacement file in the checkout. Pause on changes to scope, contracts or major design.
 - Run the full applicable suite at the end when feasible. Record failures, skipped checks and their impact. Never claim an unverified result.
 - Automatically review your own delta with amane-review against the original request and team rules. If unavailable, check standards and spec separately. Pass the actual before/after changes, including edits to previously dirty files. Fix supported in-scope findings and rerun affected checks.
-- Mark `done` only when acceptance and verification hold. Move a completed task folder to `archive/` only on confirmation, never overwriting a destination. Report changes, verification and residual risks. Do not stage, commit or push unless requested.
+- Set `status: done` only when acceptance and verification hold. Move the task to the external `archive/<slug>/` only on confirmation, never overwriting a destination. Report changes, verification and residual risks. Do not stage, commit or push unless requested.

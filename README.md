@@ -17,7 +17,7 @@ Get-ChildItem -Directory ./skills | ForEach-Object {
 }
 ```
 
-也可以使用支持标准 SKILL.md 目录的安装工具，选择用户级安装和复制模式。保留每个 Skill 内的 agents、references 和 scripts 子目录。安装后重新启动会话。
+也可以使用支持标准 SKILL.md 目录的安装工具，选择用户级安装和复制模式。保留每个 Skill 内的 agents、assets、references 和 scripts 子目录。安装后重新启动会话。
 
 可选搭配 [Matt Pocock Skills](https://github.com/mattpocock/skills) 中的 grill-me、grilling、handoff、tdd 和 diagnosing-bugs，分别用于讨论、交接、测试和排错。原版独立安装，交接文件仍由 handoff 写入系统临时目录。本项目借鉴了 Matt 的纵向任务拆分、行为测试和双维度审查方法。
 
@@ -36,12 +36,10 @@ Get-ChildItem -Directory ./skills | ForEach-Object {
 ```markdown
 ## 个人项目上下文
 
-- 仅在 Git 仓库内开始软件开发任务或使用 amane-* 技能时检查项目关联。日常聊天、翻译、写作等非开发请求跳过此步骤。
-- 同一会话中每个仓库只执行一次 git config --local --get ai.context，复用结果。切换仓库后重新判断，初始化成功后更新缓存。未配置时正常工作，不自动初始化。
-- 配置值必须是单个项目名，只允许文字、数字、下划线、连字符和点，以文字、数字或下划线开头，不能以点结尾。发现路径、链接跳转或异常值时停止使用该上下文并说明原因。
-- 在 ~/.ai-context/<项目名>/ 下读取已有的 AGENTS.md，按需查看 CONTEXT.md 和 tasks/ 中与当前需求相关的文档。团队工程规范优先，个人规则作为补充。
-- 个人工作流文档只保存在仓库外。默认使用简体中文交流和撰写文档，章节关键字、元数据字段和状态值使用英文。未经明确要求不提交代码。
-- 仅在明确请求时初始化项目或保存长期知识。若没有仓库外写入权限，说明所需路径，不把文档改存到业务仓库。
+仅在 Git 仓库中开始开发任务时执行 `git config --local --get-all ai.context`。
+同一会话按仓库复用查询结果。未配置时正常工作，不自动初始化。
+仅接受一个合法目录名，拒绝路径跳转和链接重定向。
+读取并遵循 `~/.ai-context/<项目名>/AGENTS.md`（如有），团队规范优先。
 ```
 
 ## Usage
@@ -74,17 +72,21 @@ Get-ChildItem -Directory ./skills | ForEach-Object {
 
 初始化仅创建 AGENTS.md 和两个空目录 tasks、archive。任务用短横线英文标识区分，并行工作时各用一个任务目录。PLAN.md 的 status 从 planned 变为 in-progress，再到 done。确认后才将整个目录移至 archive。参见 [计划模板](skills/amane-plan/references/plan.md) 和 [需求模板](skills/amane-plan/references/spec.md)。
 
+全局指令负责定位项目。外部的 [项目 AGENTS.md](skills/amane-init/assets/project-instructions.md) 告诉 Agent 何时读取知识、如何找到当前任务。即使没有安装其他 Skill，新会话也能据此接手已有任务。同一仓库的工作树共享任务文档，接手时还要核对当前工作树中的代码和未提交改动。
+
+**升级已有项目**时，更新整个 Skill 目录（包括 amane-init 的 assets），并替换各 Agent 中旧的全局片段。重复初始化会保留原有的个人 AGENTS.md，可将模板中的 Project Knowledge 和 Tasks 两节合并进去。
+
 脚本只在当前仓库写入本地 Git 配置，不安装 Hook，不创建工作区文件。首次关联时如果名称已存在，默认停止。明确希望多个仓库共用一份资料时才使用 `--share`。共享后应注明知识和任务涉及的仓库。
 
 以下示例在目标仓库执行，路径以用户级复制安装为例。
 
 ```powershell
 node "$HOME/.agents/skills/amane-init/scripts/init.mjs" orders
-git config --local --get ai.context
+git config --local --get-all ai.context
 ```
 
 在另一仓库有意共享已有上下文时执行 `node "$HOME/.agents/skills/amane-init/scripts/init.mjs" --share orders`。重复初始化保留个人指令。执行 `git config --local --unset ai.context` 可解除当前仓库及共享配置的工作树关联，外部文档保留。
 
 ## Tests
 
-在本仓库根目录执行 `node --test tests/init.test.mjs`。测试使用隔离的临时用户目录、Git 仓库和工作树，不安装 Skill 或修改真实用户配置。
+在本仓库根目录执行 `node --test tests/init.test.mjs`。测试使用隔离的临时用户目录、Git 仓库和工作树，验证任务文档的可见性及工作区隔离，不安装 Skill 或修改真实用户配置。要验证 Agent 实际如何接手任务，另见[跨会话行为测试](tests/behavior.md)。
