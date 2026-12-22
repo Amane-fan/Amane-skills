@@ -5,9 +5,11 @@ description: "Use only when explicitly asked to remember, correct, or remove dur
 
 Require an explicit request or confirmation of the specific knowledge. Never infer permission from solving a task.
 
-Reuse this repository's context. If unknown, check `git config --local --get-all ai.context` once in Git. For a single safe directory name, use `~/.ai-context/<name>/` and read its `AGENTS.md` if present. Team rules take priority.
+Reuse this session's resolution for the current repository. If unknown and the resolver is available, run `node "$HOME/.agents/skills/amane-init/scripts/resolve.mjs" --instructions` from the worktree (use the configured installation path). Only on `ready`, use `root` and follow `instructionsText` if present. Team rules take priority.
 
-Write only to the external project's `CONTEXT.md`. If unconfigured, offer a draft in chat and mention amane-init. If access is blocked, explain what is missing and keep the draft in chat.
+Report `invalid`, `missing` or `error`. Without a ready context, including when the resolver is unavailable, continue without personal persistence. Never auto-initialize, scan for or guess a context path, or put personal documents in the checkout.
+
+Write only to the external project's `CONTEXT.md`. If persistence is unavailable, explain why and provide only a draft in chat. Suggest installing amane-init if the resolver is missing or initializing an unconfigured project.
 
 Read existing entries before editing. Save only confirmed, reusable facts such as operational pitfalls, persistent constraints and verified commands. Exclude secrets, private samples, transient progress and speculative explanations. For a shared context, identify the relevant repository.
 

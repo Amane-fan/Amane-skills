@@ -3,7 +3,9 @@ name: amane-explore
 description: "Trace existing code paths, explain architecture, or investigate how a repository works. Read-only, including for unfamiliar projects."
 ---
 
-Reuse this repository's context. If unknown, check `git config --local --get-all ai.context` once in Git. For a single safe directory name, use `~/.ai-context/<name>/` and read its `AGENTS.md` if present. Team rules take priority.
+Reuse this session's resolution for the current repository. If unknown and the resolver is available, run `node "$HOME/.agents/skills/amane-init/scripts/resolve.mjs" --instructions` from the worktree (use the configured installation path). Only on `ready`, use `root` and follow `instructionsText` if present. Team rules take priority.
+
+Report `invalid`, `missing` or `error`. Without a ready context, including when the resolver is unavailable, continue without personal persistence. Never auto-initialize, scan for or guess a context path, or put personal documents in the checkout.
 
 For project conventions or known pitfalls, consult relevant entries in the external `CONTEXT.md` if available. Otherwise work directly from the repository. Leave tasks and archives alone unless the question concerns them.
 

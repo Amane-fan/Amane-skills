@@ -1,28 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { tmpdir } from 'node:os'
-import { fileURLToPath } from 'node:url'
-import { execFileSync } from 'node:child_process'
+import { setup } from './setup.mjs'
 
-const script = fileURLToPath(new URL('../skills/amane-init/scripts/init.mjs', import.meta.url))
 const template = new URL('../skills/amane-init/assets/project-instructions.md', import.meta.url)
-function setup(t) {
-  const home = mkdtempSync(join(tmpdir(), 'amane-test-'))
-  t.after(() => rmSync(home, { recursive: true, force: true }))
-  const env = { ...process.env, HOME: home, USERPROFILE: home, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(home, '.gitconfig') }
-  for (const key of ['GIT_DIR','GIT_WORK_TREE','GIT_COMMON_DIR','GIT_INDEX_FILE']) delete env[key]
-  function run(cwd, file, ...args) {
-    return execFileSync(file, args, { cwd, env, encoding: 'utf8', stdio: 'pipe' }).trim()
-  }
-  assert.equal(run(home, process.execPath, '-p', 'require("os").homedir()'), home)
-  const git = (cwd, ...args) => run(cwd, 'git', ...args)
-  const init = (cwd, ...args) => run(cwd, process.execPath, script, ...args)
-  const repo = join(home, 'example')
-  git(home, 'init', '-q', repo)
-  return { home, repo, init, git }
-}
 
 test('共享工作树绑定，重复初始化保留个人指令且工作区干净', t => {
   const { home, repo, init, git } = setup(t)
