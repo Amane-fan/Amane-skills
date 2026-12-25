@@ -9,7 +9,10 @@ export function git(args, { probe = false, optional = false } = {}) {
   for (const key of Object.keys(env)) {
     if (/^GIT_(DIR$|WORK_TREE$|COMMON_DIR$|IMPLICIT_WORK_TREE$|TRACE)/i.test(key)) delete env[key]
   }
-  const result = spawnSync('git', args, { encoding: 'utf8', env })
+  // Git needs no input. Closing a piped stdin can fail with EPERM in Codex's Linux sandbox.
+  const result = spawnSync('git', args, {
+    encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe']
+  })
   if (result.error) throw result.error
   const { status, stdout, stderr } = result
   if (optional && status === 1 && !stderr && !stdout) return null

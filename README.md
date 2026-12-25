@@ -131,4 +131,6 @@ node "$HOME/.agents/skills/amane-init/scripts/resolve.mjs" --instructions
 
 在本仓库根目录执行 `node --test`。自动化测试使用隔离的临时用户目录、Git 仓库及工作树，覆盖初始化、解析状态和退出码、路径校验、按需加载及只读行为。系统不允许创建链接时会显示跳过原因。测试不安装 Skill 或修改真实用户配置。
 
+在安装了支持 `codex sandbox -P :workspace` 的 Codex CLI 的 Linux 或 WSL 终端中，可执行 `AMANE_TEST_CODEX_SANDBOX=1 node --test`，额外验证沙箱内的 Git 查询和个人指令加载。请从沙箱外启动测试，测试会自行将解析器放入沙箱。
+
 [跨会话行为测试](tests/behavior.md) 需要另行启动 Agent 会话，验证上下文复用、缺少解析器时的降级及初始化后的刷新，不计入自动化结果。

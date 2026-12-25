@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { setup } from './setup.mjs'
@@ -14,6 +14,29 @@ function check(cwd, env, expected, ...args) {
   assert.equal(result.stderr, '')
   assert.deepEqual(JSON.parse(result.stdout), expected)
   assert.equal(result.status, ['invalid', 'missing', 'error'].includes(expected.status) ? 1 : 0)
+}
+
+if (process.env.AMANE_TEST_CODEX_SANDBOX === '1') {
+  test('Codex Linux 沙箱内可通过 Git 解析项目并加载指令', t => {
+    const { home, repo, env, init } = setup(t)
+    const root = init(repo, 'orders')
+    const instructions = join(root, 'AGENTS.md')
+    // Avoid passing a Node socket as stdout to the sandboxed process.
+    const output = join(home, 'result.json')
+    const fd = openSync(output, 'w')
+    t.after(() => closeSync(fd))
+    const result = spawnSync('codex', [
+      'sandbox', '-P', ':workspace', '--', process.execPath, script, '--instructions'
+    ], { cwd: repo, env, encoding: 'utf8', stdio: ['ignore', fd, 'pipe'] })
+    assert.ifError(result.error)
+    const stdout = readFileSync(output, 'utf8')
+    assert.ok(stdout, result.stderr)
+    assert.deepEqual(JSON.parse(stdout), {
+      status: 'ready', project: 'orders', root, instructions,
+      instructionsText: readFileSync(instructions, 'utf8')
+    })
+    assert.equal(result.status, 0, result.stderr)
+  })
 }
 
 test('从深层目录和关联工作树解析中文项目，独立仓库不继承绑定', t => {
